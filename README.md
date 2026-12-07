@@ -1,83 +1,145 @@
 # 🗺️ Classical & Heuristic AI Search Algorithms in Python
 
-[![Python](https://img.shields.io/badge/Python-3.10%2B-blue.svg)](https://www.python.org/)
-[![Domain](https://img.shields.io/badge/Domain-Artificial%20Intelligence%20%7C%20Pathfinding-crimson.svg)](#)
+[![Python](https://img.shields.io/badge/Python-3.9%2B-blue.svg)](https://www.python.org/)
+[![Tests](https://img.shields.io/badge/tests-11%20passing-brightgreen.svg)](#tests)
+[![Dependencies](https://img.shields.io/badge/dependencies-none-lightgrey.svg)](#quickstart)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-An in-depth algorithmic library implementing foundational and heuristic **Artificial Intelligence State-Space Search Algorithms**, built by **Ammar Abdelfattah** for the **Artificial Intelligence (AI)** coursework at **Faculty of Engineering – New Ismailia National University (NINU)**.
+A working Python library of the five classic state-space search strategies — **BFS, DFS,
+uniform-cost search, greedy best-first and A\*** — plus a benchmark harness that measures
+them against each other on the AIMA Romania road map and on generated 21×21 mazes.
+
+No third-party packages are needed to run the algorithms or the tests. `matplotlib` is
+optional and only used to draw the benchmark chart.
+
+Author: **Ammar Abdelfattah** — Artificial Intelligence course, Faculty of Engineering,
+New Ismailia National University (NINU).
 
 ---
 
-## 📌 Algorithmic Formulations
-
-The repository models problem solving as traversal across formalized state spaces $S$, action transitions $A(s)$, step cost functions $c(s, a, s')$, and goal predicates $G(s)$:
-
-```mermaid
-graph LR
-    Start((Start State s0)) --> Expansion{Exploration Strategy}
-    Expansion -->|FIFO Queue| BFS["Breadth-First Search (BFS)<br>Complete, Optimal for Unit Costs"]
-    Expansion -->|LIFO Stack| DFS["Depth-First Search (DFS)<br>Low Memory O(bm)"]
-    Expansion -->|Priority Queue by g(n)| UCS["Uniform Cost Search (Dijkstra)<br>Optimal for arbitrary costs"]
-    Expansion -->|Priority Queue by h(n)| Greedy["Greedy Best-First Search<br>Guided by Heuristic h(n)"]
-    Expansion -->|Priority Queue by f(n)=g(n)+h(n)| AStar["A* Search<br>Complete & Optimally Efficient"]
-    
-    BFS --> Goal((Goal State))
-    DFS --> Goal
-    UCS --> Goal
-    Greedy --> Goal
-    AStar --> Goal
-```
-
-### Evaluated Search Strategies:
-
-1. **Uninformed / Blind Search Strategies**:
-   - **Breadth-First Search (BFS)**: Explores shallowest nodes first using a FIFO frontier queue. Complete and optimal for uniform step costs: Time $O(b^d)$, Space $O(b^d)$.
-   - **Depth-First Search (DFS)**: Deepest node exploration via LIFO stack. Space-efficient $O(bm)$ but vulnerable to infinite paths.
-   - **Uniform Cost Search (UCS / Dijkstra)**: Expands the node with lowest path cost $g(n)$ using a Min-Heap priority queue. Optimal for any positive cost function.
-
-2. **Informed / Heuristic Search Strategies**:
-   - **Greedy Best-First Search**: Expands nodes closest to the goal using heuristic estimate $h(n)$.
-   - **A\* Search**: Uses evaluation function:
-     $$f(n) = g(n) + h(n)$$
-     Guaranteed optimal and complete provided $h(n)$ is **admissible** (never overestimates true cost: $h(n) \le h^*(n)$) and **consistent** (satisfies triangle inequality: $h(n) \le c(n, a, n') + h(n')$).
-   - Heuristics implemented for 2D Grid & Maze topologies:
-     - Manhattan Distance: $h(n) = |x_n - x_{\text{goal}}| + |y_n - y_{\text{goal}}|$
-     - Euclidean Distance: $h(n) = \sqrt{(x_n - x_{\text{goal}})^2 + (y_n - y_{\text{goal}})^2}$
-     - Chebyshev / Diagonal Distance: $h(n) = \max(|\Delta x|, |\Delta y|)$
-
----
-
-## 📁 Repository Structure
-
-```text
-├── search_engine/
-│   ├── graph.py               # Node, Edge, and Grid representation
-│   ├── uninformed.py          # BFS, DFS, Uniform Cost Search
-│   └── heuristic.py           # A* Search, Greedy Best-First Search
-├── demos/
-│   ├── maze_pathfinder.py     # Interactive visual maze solver
-│   └── benchmark.py           # Memory & expanded node counter comparison
-├── requirements.txt
-└── README.md
-```
-
----
-
-## 🚀 Quickstart
+## Quickstart
 
 ```bash
-# Clone the repository
 git clone https://github.com/marbdalftah72-spec/AI-Search-Algorithms-Pathfinding.git
 cd AI-Search-Algorithms-Pathfinding
 
-# Run benchmark
-python demos/benchmark.py
+python3 run_demo.py                 # Romania: Arad -> Bucharest
+python3 run_demo.py --maze          # + a generated 25x25 maze with the A* path drawn
+python3 run_demo.py --start Iasi --goal Eforie
+python3 -m unittest discover -s tests -v   # 11 tests
+python3 benchmark.py                # writes results/benchmark.md and results/benchmark.png
 ```
 
----
+Requires Python 3.9+. Nothing to `pip install` unless you want the chart:
 
-## 👨‍💻 Author
+```bash
+pip install matplotlib   # optional
+```
 
-- **Ammar Abdelfattah**
-- Department of Artificial Intelligence, Faculty of Engineering
-- **New Ismailia National University (NINU)**
+## Using it as a library
+
+```python
+from search_engine import ROMANIA_MAP, ROMANIA_STRAIGHT_LINE, a_star
+
+graph = ROMANIA_MAP()
+h = lambda city: ROMANIA_STRAIGHT_LINE[city]
+
+result = a_star(graph.neighbours, "Arad", "Bucharest", h)
+print(result.path, result.cost, result.expanded)
+# ['Arad', 'Sibiu', 'Rimnicu Vilcea', 'Pitesti', 'Bucharest'] 418.0 6
+```
+
+Every call returns a `SearchResult` with `path`, `cost`, `expanded`, `generated`,
+`frontier_peak` and `found`, so the strategies can be compared directly instead of
+printing as they go.
+
+## Algorithms
+
+| Strategy | Frontier | Complete? | Optimal? | Notes |
+|---|---|---|---|---|
+| BFS | FIFO queue | yes (finite) | yes, unit costs only | counts hops, ignores edge weights |
+| DFS | LIFO stack | no (cyclic graphs) | no | lowest memory, first path found |
+| UCS | priority queue on g(n) | yes | yes | Dijkstra with a goal test on expansion |
+| Greedy best-first | priority queue on h(n) | no | no | fast, easily misled by the heuristic |
+| A* | priority queue on f = g + h | yes | yes, with admissible h | expands the fewest nodes of the optimal set |
+
+## Measured results
+
+Produced by `python3 benchmark.py` (full output in [`results/benchmark.md`](results/benchmark.md)).
+
+**Romania road map, Arad → Bucharest** (20 cities, 23 edges, true optimum 418):
+
+| Algorithm | Path cost | Nodes expanded | Time (ms) |
+|---|---:|---:|---:|
+| BFS | 3 hops | 9 | 0.03 |
+| DFS | 838 | 9 | 0.01 |
+| UCS | 418 | 13 | 0.03 |
+| Greedy | 450 | 4 | 0.01 |
+| A* | 418 | 6 | 0.02 |
+
+A* reaches the optimal 418 while expanding 6 nodes against UCS's 13. DFS returns a route
+that costs twice the optimum.
+
+**30 generated 21×21 mazes** (mean per maze):
+
+| Algorithm | Mean path cost | Mean nodes expanded | Mean time (ms) |
+|---|---:|---:|---:|
+| BFS | 47.8 | 182.2 | 0.37 |
+| DFS | 73.9 | 107.7 | 0.23 |
+| UCS | 47.8 | 182.2 | 0.51 |
+| Greedy | 53.1 | 69.0 | 0.26 |
+| A* | 47.8 | 114.2 | 0.35 |
+
+A* returned the optimal cost on **30/30** mazes while expanding 37% fewer nodes than UCS.
+Greedy best-first expanded the fewest nodes of all (69) but was optimal on only 40% of the
+mazes, which is the trade-off the benchmark is there to show.
+
+![benchmark](results/benchmark.png)
+
+**One honesty note on the maze heuristic:** Manhattan distance is admissible on an open
+grid but can *overestimate* once walls force a detour, so A* optimality on walled mazes is
+measured here, not assumed. The tests check admissibility directly on an open grid, check
+A* = UCS cost on every ordered pair of the Romania map, and check A* = optimal cost across
+the benchmark mazes.
+
+## Tests
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+11 tests, all standard library:
+
+- UCS matches a reference Dijkstra implementation for **every ordered pair** of the 20 cities.
+- A* returns the same optimal cost as UCS for every ordered pair, and expands no more nodes in total.
+- A* paths are connected (each hop is a real edge).
+- The straight-line heuristic is admissible for every city against the true distance to Bucharest.
+- Manhattan is admissible on an open grid.
+- A* matches the optimal cost on benchmark mazes.
+- BFS, DFS and greedy all find a path; unreachable goals are reported as `found=False`.
+
+## Repository layout
+
+```
+AI-Search-Algorithms-Pathfinding/
+├── search_engine/
+│   ├── graph.py           # Graph, GridProblem, Romania map, reference Dijkstra
+│   ├── uninformed.py      # BFS, DFS, uniform-cost search
+│   ├── heuristic.py       # greedy best-first, A*, dict-based helpers
+│   ├── search_result.py   # shared SearchResult dataclass
+│   └── __init__.py
+├── run_demo.py            # CLI demo, deterministic maze generator
+├── benchmark.py           # 30-maze benchmark -> results/benchmark.md + .png
+├── results/               # benchmark.md, benchmark.json, benchmark.png
+└── tests/test_search.py   # 11 unittest tests
+```
+
+## References
+
+- Russell & Norvig, *Artificial Intelligence: A Modern Approach*, ch. 3 — the Romania map
+  and the straight-line distances to Bucharest come from this book.
+- Dijkstra, E. W. (1959), *A note on two problems in connexion with graphs*.
+
+## License
+
+MIT — see [LICENSE](LICENSE).

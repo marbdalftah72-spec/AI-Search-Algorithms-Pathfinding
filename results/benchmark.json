@@ -1,0 +1,69 @@
+{
+  "romania": [
+    {
+      "problem": "Romania Arad->Bucharest",
+      "algorithm": "BFS",
+      "cost": 3.0,
+      "expanded": 9,
+      "ms": 0.026367000032223586
+    },
+    {
+      "problem": "Romania Arad->Bucharest",
+      "algorithm": "DFS",
+      "cost": 838.0,
+      "expanded": 9,
+      "ms": 0.013396999975157087
+    },
+    {
+      "problem": "Romania Arad->Bucharest",
+      "algorithm": "UCS",
+      "cost": 418.0,
+      "expanded": 13,
+      "ms": 0.027396999996653904
+    },
+    {
+      "problem": "Romania Arad->Bucharest",
+      "algorithm": "Greedy",
+      "cost": 450.0,
+      "expanded": 4,
+      "ms": 0.013722000005600421
+    },
+    {
+      "problem": "Romania Arad->Bucharest",
+      "algorithm": "A*",
+      "cost": 418.0,
+      "expanded": 6,
+      "ms": 0.015062999977999425
+    }
+  ],
+  "maze_aggregate": {
+    "BFS": {
+      "mean_expanded": 182.16666666666666,
+      "mean_cost": 47.8,
+      "mean_ms": 0.36450903334639406
+    },
+    "DFS": {
+      "mean_expanded": 107.73333333333333,
+      "mean_cost": 73.93333333333334,
+      "mean_ms": 0.22575709999349178
+    },
+    "UCS": {
+      "mean_expanded": 182.16666666666666,
+      "mean_cost": 47.8,
+      "mean_ms": 0.5074086666619829
+    },
+    "Greedy": {
+      "mean_expanded": 68.96666666666667,
+      "mean_cost": 53.13333333333333,
+      "mean_ms": 0.264168899999125,
+      "optimal_rate": 0.4
+    },
+    "A*": {
+      "mean_expanded": 114.16666666666667,
+      "mean_cost": 47.8,
+      "mean_ms": 0.3527348666655901,
+      "optimal_rate": 1.0
+    }
+  },
+  "maze_runs": 30
+}
